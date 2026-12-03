@@ -23,6 +23,20 @@ Cập nhật sau khi `git pull`:
 bash ios-agent-testing/ios-app-tester/install.sh --update
 ```
 
+## Skill đi kèm: đẩy kết quả lên BrowserStack
+
+`browserstack-test-report` đọc `report.md` do `ios-app-tester` tạo ra và đưa lên **BrowserStack Test Management**: tự tạo folder và test case nếu chưa có, tạo Test Run, gửi kết quả PASS/FAIL/BLOCKED kèm ghi chú và bug. Screenshot chỉ được gửi khi bạn đồng ý (`--attach`).
+
+```bash
+bash ios-agent-testing/browserstack-test-report/install.sh
+```
+
+```
+/browserstack-test-report vneid PR-12      # đẩy report mới nhất của app vneid vào project PR-12
+```
+
+Lần đầu, skill tạo file `~/.browserstack/credentials` để bạn tự điền Username và Access Key (lấy tại https://www.browserstack.com/accounts/profile/details). Key không bao giờ được đưa vào chat hay repo.
+
 ## Tài liệu
 
 Hướng dẫn đầy đủ (yêu cầu, các bước setup Simulator và iPhone thật, viết test case, quy tắc an toàn): [ios-app-tester/README.md](ios-app-tester/README.md)
