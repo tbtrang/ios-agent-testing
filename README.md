@@ -11,7 +11,7 @@ Skill cho **Claude Code** giúp AI agent tự setup, kết nối và kiểm th�
 ## Cài đặt
 
 ```bash
-git clone <địa-chỉ-repo> ios-agent-testing
+git clone https://github.com/tbtrang/ios-agent-testing.git ios-agent-testing
 bash ios-agent-testing/ios-app-tester/install.sh
 ```
 
