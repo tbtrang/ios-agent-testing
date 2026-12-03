@@ -1,0 +1,9 @@
+# File đóng gói (tạo lại bằng lệnh ditto trong README)
+*.zip
+
+# Bản thử nghiệm cũ, đã được skill ios-app-tester thay thế
+ios-test-agent/
+
+# macOS
+.DS_Store
+._*
