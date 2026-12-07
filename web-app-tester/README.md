@@ -10,6 +10,8 @@ Skill cho **Claude Code**: đưa **1 URL**, AI agent tự setup Chrome (qua **Pl
 /web-app-tester shop setup                 # chỉ setup, mở Chrome, chưa chạy test
 ```
 
+> Người mới bắt đầu: làm theo **[hướng dẫn từng bước](HUONG-DAN.md)**.
+
 ---
 
 ## Cài skill (mỗi máy làm 1 lần)
