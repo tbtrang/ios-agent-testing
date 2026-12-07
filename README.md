@@ -54,9 +54,23 @@ bash ios-agent-testing/web-security-tester/install.sh
 
 Chi tiết: [web-security-tester/README.md](web-security-tester/README.md).
 
+## Đo tốc độ web: web-performance-tester
+
+`web-performance-tester` đo hiệu năng một trang web từ 1 URL: Core Web Vitals (LCP, CLS, TBT), FCP, TTFB, dung lượng trang, ảnh chưa tối ưu, nén gzip/brotli, cache, HTTP/2, tài nguyên chặn hiển thị, so desktop vs mobile. Đo như một người dùng bình thường (vài lần tải trang), KHÔNG tạo tải nhiều người dùng, an toàn trên production. Report kèm việc cần làm để trang nhanh hơn.
+
+```bash
+bash ios-agent-testing/web-performance-tester/install.sh
+```
+
+```
+/web-performance-tester https://example.com
+```
+
+Chi tiết: [web-performance-tester/README.md](web-performance-tester/README.md).
+
 ## Skill đi kèm: đẩy kết quả lên BrowserStack
 
-`browserstack-test-report` đọc `report.md` do `ios-app-tester`, `web-app-tester` hoặc `web-security-tester` tạo ra và đưa lên **BrowserStack Test Management**: tự tạo folder và test case nếu chưa có, tạo Test Run, gửi kết quả PASS/FAIL/BLOCKED kèm ghi chú và bug. Screenshot chỉ được gửi khi bạn đồng ý (`--attach`).
+`browserstack-test-report` đọc `report.md` do `ios-app-tester`, `web-app-tester`, `web-security-tester` hoặc `web-performance-tester` tạo ra và đưa lên **BrowserStack Test Management**: tự tạo folder và test case nếu chưa có, tạo Test Run, gửi kết quả PASS/FAIL/BLOCKED kèm ghi chú và bug. Screenshot chỉ được gửi khi bạn đồng ý (`--attach`).
 
 ```bash
 bash ios-agent-testing/browserstack-test-report/install.sh
@@ -75,6 +89,7 @@ Lần đầu, skill tạo file `~/.browserstack/credentials` để bạn tự đ
 - iOS (yêu cầu, các bước setup Simulator và iPhone thật, viết test case, quy tắc an toàn): [ios-app-tester/README.md](ios-app-tester/README.md)
 - Web: [web-app-tester/README.md](web-app-tester/README.md)
 - Bảo mật web: [web-security-tester/README.md](web-security-tester/README.md)
+- Tốc độ web: [web-performance-tester/README.md](web-performance-tester/README.md)
 
 ## Tạo file zip để chia sẻ
 
