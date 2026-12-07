@@ -8,5 +8,8 @@ ios-test-agent/
 .DS_Store
 ._*
 
+# File tạm của Playwright MCP (snapshot trang khi chạy web-app-tester)
+.playwright-mcp/
+
 # Python
 __pycache__/
