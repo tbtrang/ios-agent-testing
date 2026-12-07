@@ -1,6 +1,6 @@
 # iOS Agent Testing
 
-Skill cho **Claude Code** giúp AI agent tự setup, kết nối và kiểm thử **bất kỳ app iOS nào**, trên **iOS Simulator** hoặc **iPhone thật** (qua WebDriverAgent). Đổi app chỉ cần đổi tên. Có thêm skill test **web app trên Chrome** (xem bên dưới).
+Skill cho **Claude Code** giúp AI agent tự setup, kết nối và kiểm thử **bất kỳ app iOS nào**, trên **iOS Simulator** hoặc **iPhone thật** (qua WebDriverAgent). Đổi app chỉ cần đổi tên.
 
 ```
 /ios-app-tester elfie            # chạy tất cả test case
@@ -17,26 +17,28 @@ bash ios-agent-testing/ios-app-tester/install.sh
 
 Mở phiên Claude Code mới và gõ `/ios-app-tester`.
 
+Đã clone từ trước? Chạy `git pull` trong thư mục `ios-agent-testing` để lấy bản mới.
+
 Cập nhật sau khi `git pull`:
 
 ```bash
 bash ios-agent-testing/ios-app-tester/install.sh --update
 ```
 
-## Test web app trên Chrome: `web-app-tester`
+## Kiểm thử web: web-app-tester
 
-Đưa 1 URL, agent tự setup Chrome qua **Playwright MCP**, chạy bộ smoke test có sẵn (mở trang, lỗi console/mạng, điều hướng, hiển thị mobile), viết `report.md` và `bugs.md` cùng định dạng với `ios-app-tester`.
+`web-app-tester` kiểm thử **bất kỳ trang web nào** trên **Google Chrome** (qua Playwright MCP). Chỉ cần đưa 1 URL: skill tự kiểm tra môi trường, tạo cấu hình trang và chạy 4 smoke test có sẵn (mở trang, lỗi console/mạng, điều hướng, hiển thị mobile), rồi viết `report.md` và `bugs.md` cùng định dạng với `ios-app-tester`. Cần có Node.js và Google Chrome.
 
 ```bash
 bash ios-agent-testing/web-app-tester/install.sh
 ```
 
 ```
-/web-app-tester https://staging.shop.vn   # tạo cấu hình từ URL và chạy smoke test
-/web-app-tester shop TC-002               # chạy lại 1 test case
+/web-app-tester https://example.com    # tạo cấu hình từ URL và chạy smoke test
+/web-app-tester example-com TC-003     # chỉ chạy 1 test case của trang đã cấu hình
 ```
 
-Người mới: làm theo [hướng dẫn từng bước (English)](web-app-tester/GUIDE.md). Tài liệu đầy đủ: [web-app-tester/README.md](web-app-tester/README.md)
+Hướng dẫn từng bước cho người mới: [web-app-tester/GUIDE.md](web-app-tester/GUIDE.md). Tài liệu đầy đủ: [web-app-tester/README.md](web-app-tester/README.md).
 
 ## Skill đi kèm: đẩy kết quả lên BrowserStack
 
@@ -46,6 +48,8 @@ Người mới: làm theo [hướng dẫn từng bước (English)](web-app-test
 bash ios-agent-testing/browserstack-test-report/install.sh
 ```
 
+Đã cài bản cũ (chỉ hỗ trợ iOS)? Thêm `--update` vào cuối lệnh trên.
+
 ```
 /browserstack-test-report vneid PR-12      # đẩy report mới nhất của app vneid vào project PR-12
 ```
@@ -54,7 +58,8 @@ Lần đầu, skill tạo file `~/.browserstack/credentials` để bạn tự đ
 
 ## Tài liệu
 
-Hướng dẫn đầy đủ cho iOS (yêu cầu, các bước setup Simulator và iPhone thật, viết test case, quy tắc an toàn): [ios-app-tester/README.md](ios-app-tester/README.md)
+- iOS (yêu cầu, các bước setup Simulator và iPhone thật, viết test case, quy tắc an toàn): [ios-app-tester/README.md](ios-app-tester/README.md)
+- Web: [web-app-tester/README.md](web-app-tester/README.md)
 
 ## Tạo file zip để chia sẻ
 
