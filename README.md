@@ -36,7 +36,7 @@ bash ios-agent-testing/web-app-tester/install.sh
 /web-app-tester shop TC-002               # chạy lại 1 test case
 ```
 
-Người mới: làm theo [hướng dẫn từng bước](web-app-tester/HUONG-DAN.md). Tài liệu đầy đủ: [web-app-tester/README.md](web-app-tester/README.md)
+Người mới: làm theo [hướng dẫn từng bước (English)](web-app-tester/GUIDE.md). Tài liệu đầy đủ: [web-app-tester/README.md](web-app-tester/README.md)
 
 ## Skill đi kèm: đẩy kết quả lên BrowserStack
 
