@@ -78,7 +78,7 @@ The skill will:
 1. Check Node.js and Chrome.
 2. Create a config for the site (the app name comes from the domain, e.g. `staging-shop-vn`) and tell you which environment it guessed.
 3. **If it is production**: ask you to confirm. Reply "yes" to run.
-4. Open a Chrome window and drive it. **Don't close this window** while the test runs.
+4. Open a Chrome window and drive it. **Don't close this window, and don't click, scroll or type in it** while the test runs (except when the skill asks you to sign in). You and the agent share the same window: one click from you, such as accepting cookies, changes what the agent sees and can make the report wrong.
 5. Run 4 smoke tests:
 
    | TC | Checks |

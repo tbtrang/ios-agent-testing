@@ -33,7 +33,7 @@ Mở **phiên Claude Code mới** và gõ `/web-app-tester <url>`. Cập nhật 
 | Thiếu Chrome → chỉ chỗ tải | Cài Google Chrome |
 | Tạo workspace `~/web-tests` và `.mcp.json` cho Playwright MCP | Đồng ý bật MCP server `playwright` (mở Claude Code trong `~/web-tests`), mở phiên mới |
 | Tạo cấu hình từ URL, đoán môi trường (staging/dev/production) | Xác nhận môi trường; production: xác nhận trước mỗi lần chạy |
-| Mở Chrome, chạy smoke test, chụp màn hình, viết report | Tự đăng nhập trong cửa sổ Chrome nếu trang cần |
+| Mở Chrome, chạy smoke test, chụp màn hình, viết report | Không bấm, cuộn hay gõ trong cửa sổ Chrome khi agent đang chạy; chỉ tự đăng nhập khi agent nhờ |
 
 Các lần sau: chỉ cần gõ `/web-app-tester <app>`.
 

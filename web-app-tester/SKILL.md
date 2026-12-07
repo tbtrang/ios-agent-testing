@@ -50,6 +50,8 @@ Không dùng trình duyệt khác (Claude in Chrome, trình duyệt tích hợp)
 
 Chrome mở **có giao diện** để người dùng xem và tự đăng nhập khi cần. Profile `$WS/.browser-profile` giữ phiên đăng nhập giữa các lần chạy: nhắc người dùng không chia sẻ thư mục này.
 
+Trước khi chạy test, nhắc người dùng: **đừng bấm, cuộn hay gõ trong cửa sổ Chrome** khi agent đang chạy, trừ lúc agent nhờ đăng nhập. Agent và người dùng cùng điều khiển một cửa sổ, nên một cú bấm của người dùng (ví dụ "Accept" cookie, bấm link) sẽ làm sai kết quả mà agent không biết.
+
 ## Bước 4: Cấu hình app và mở trang
 
 Nếu tham số là URL: chạy `bash "$SKILL/scripts/new-app.sh" "<url>"` (hoặc `new-app.sh <ten-app> "<url>"` nếu người dùng đặt tên). Lấy `APP=` từ kết quả. `APP_EXISTS` → dùng lại cấu hình cũ. Gặp `LỖI` → giải thích và dừng.

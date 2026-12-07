@@ -35,6 +35,7 @@
 - **PASS**: đúng kết quả mong đợi. **FAIL**: trang chạy nhưng sai kết quả. **BLOCKED**: không thực hiện được bước (cần đăng nhập, captcha, thiếu dữ liệu, lỗi mạng/VPN).
 - Chụp màn hình ở **bước kiểm tra kết quả** và **khi lỗi**, lưu vào `REPORT_DIR` với tên dạng `TC-001_step3.png`.
 - Lỗi console/mạng: chỉ tính lỗi từ tên miền của trang (`ALLOWED_HOSTS`); lỗi của quảng cáo, analytics bên thứ ba ghi chú lại, không tính FAIL. Lỗi đã ghi trong `notes.md` thì bỏ qua.
+- **Trang thay đổi mà agent không thao tác** (popup/banner tự đóng, trang tự cuộn, tab tự chuyển trang, ô nhập tự có chữ): có thể người dùng đã bấm trong cửa sổ Chrome. Khi đó không kết luận lỗi dựa trên hành vi này. Làm lại bước đó một lần trong tab sạch (`browser_tabs` `action: "new"` với `isolatedContext` tên mới), không bấm gì, chụp ngay khi trang vừa tải. Hai lần cho kết quả giống nhau mới ghi bug. Khác nhau thì ghi chú "kết quả không ổn định, cần kiểm tra thủ công", hỏi người dùng có thao tác trong cửa sổ không.
 
 ## Khi gặp sự cố
 
