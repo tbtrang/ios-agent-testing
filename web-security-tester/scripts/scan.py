@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Kiểm tra bảo mật THỤ ĐỘNG một trang web: chỉ gửi các request mà trình duyệt bình thường cũng gửi.
 
-Dùng: python3 -I scan.py <url> <report_dir>
+Dùng: python3 -I scan.py <url> <report_dir> [--headers-file <file>]
+  --headers-file: header của trang lấy từ Chrome (mỗi dòng "tên: giá trị"), dùng khi trang chặn script
+                  (ví dụ trả 403 do chống bot) để vẫn chấm được TC-SEC03-08.
 
 Không gửi payload tấn công, không dò thư mục, không quét cổng, không đăng nhập.
 Tổng cộng khoảng 10-15 request. Không in giá trị cookie (chỉ tên và thuộc tính).
@@ -11,8 +13,10 @@ import http.client
 import json
 import os
 import re
+import shutil
 import socket
 import ssl
+import subprocess
 import sys
 import time
 import uuid
@@ -49,8 +53,66 @@ def fetch(url, method="GET", headers=None, read_body=True, verify=None):
                "body": body.decode("utf-8", "replace")}
         conn.close()
         return res
+    except ssl.SSLCertVerificationError as e:
+        return {"url": url, "error": "%s: %s" % (type(e).__name__, e)}
+    except ssl.SSLError as e:
+        # Python có sẵn trên macOS (LibreSSL 2.8) không hỗ trợ TLS 1.3: thử lại bằng curl của hệ thống
+        if u.scheme == "https" and shutil.which("curl"):
+            REQUESTS[-1] += "  [Python không bắt tay TLS được, gửi lại bằng curl]"
+            return curl_fetch(url, method, h, verify, read_body)
+        return {"url": url, "error": "%s: %s" % (type(e).__name__, e)}
     except Exception as e:  # noqa: BLE001 - ghi lại mọi lỗi mạng/TLS
         return {"url": url, "error": "%s: %s" % (type(e).__name__, e)}
+
+
+def curl_fetch(url, method, h, verify, read_body=True):
+    cmd = ["curl", "-sS", "-i", "--max-time", str(TIMEOUT), "-X", method]
+    for k, v in h.items():
+        cmd += ["-H", "%s: %s" % (k, v)]
+    if not verify:
+        cmd.append("-k")
+    cmd += ["--", url]
+    try:
+        out = subprocess.run(cmd, capture_output=True, timeout=TIMEOUT + 5)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return {"url": url, "error": "curl: %s" % e}
+    if out.returncode != 0:
+        return {"url": url, "error": "curl: %s" % out.stderr.decode("utf-8", "replace").strip()}
+    raw = out.stdout
+    sep = raw.find(b"\r\n\r\n")
+    head, body = (raw[:sep], raw[sep + 4:]) if sep >= 0 else (raw, b"")
+    lines = head.decode("iso-8859-1").split("\r\n")
+    m = re.match(r"HTTP/[\d.]+\s+(\d{3})", lines[0])
+    if not m:
+        return {"url": url, "error": "curl: không đọc được phản hồi"}
+    headers = [(k.strip().lower(), v.strip()) for k, v in (ln.split(":", 1) for ln in lines[1:] if ":" in ln)]
+    return {"url": url, "status": int(m.group(1)), "headers": headers, "via_curl": True,
+            "body": body[:MAX_BODY].decode("utf-8", "replace") if read_body else ""}
+
+
+def openssl_cert(host, port):
+    """Dự phòng khi Python không bắt tay được (server chỉ nhận TLS 1.3): dùng openssl của hệ thống."""
+    if not shutil.which("openssl"):
+        return None
+    REQUESTS.append("TLS handshake %s:%s (openssl s_client, TLS 1.3)" % (host, port))
+    try:
+        sc = subprocess.run(["openssl", "s_client", "-connect", "%s:%s" % (host, port), "-servername", host,
+                             "-tls1_3", "-showcerts"], input=b"", capture_output=True, timeout=TIMEOUT + 5)
+        text = sc.stdout.decode("utf-8", "replace")
+        pem = re.search(r"-----BEGIN CERTIFICATE-----.+?-----END CERTIFICATE-----", text, re.S)
+        if not pem:
+            return None
+        x = subprocess.run(["openssl", "x509", "-noout", "-enddate", "-issuer"], input=pem.group(0).encode(),
+                           capture_output=True, timeout=10).stdout.decode()
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    end = re.search(r"notAfter=(.+)", x)
+    org = re.search(r"O\s*=\s*([^,/\n]+)", x) or re.search(r"CN\s*=\s*([^,/\n]+)", x)
+    verify = re.search(r"Verify return code:\s*(\d+)\s*\(([^)]*)\)", text)
+    proto = re.search(r"Protocol\s*:\s*(\S+)", text)
+    return {"notAfter": end.group(1).strip() if end else None, "issuer": org.group(1).strip() if org else None,
+            "verify_code": int(verify.group(1)) if verify else None, "verify_msg": verify.group(2) if verify else "",
+            "protocol": proto.group(1) if proto else None}
 
 
 def hget(res, name):
@@ -182,13 +244,30 @@ def check_tls(host, port):
     except ssl.SSLCertVerificationError as e:
         add(c, "Critical", "Chứng chỉ không hợp lệ: %s" % e.verify_message)
     except Exception as e:  # noqa: BLE001
-        c["status"] = "BLOCKED"
-        c["findings"].append("Không bắt tay TLS được: %s" % e)
-        return c
+        info = openssl_cert(host, port) if not ssl.HAS_TLSv1_3 else None
+        if not info or not info["notAfter"]:
+            c["status"] = "BLOCKED"
+            c["findings"].append("Không bắt tay TLS được: %s" % e)
+            return c
+        c["evidence"]["negotiated"] = "%s (đọc bằng openssl vì Python của máy test không hỗ trợ TLS 1.3)" % info["protocol"]
+        exp = datetime.strptime(re.sub(r"\s+", " ", info["notAfter"]), "%b %d %H:%M:%S %Y %Z").replace(tzinfo=timezone.utc)
+        days = (exp - datetime.now(timezone.utc)).days
+        c["evidence"]["cert"] = {"het_han": exp.strftime("%Y-%m-%d"), "con_lai_ngay": days, "to_chuc_cap": info["issuer"]}
+        if info["verify_code"] not in (0, None):
+            add(c, "Critical", "Chứng chỉ không hợp lệ: %s" % info["verify_msg"])
+        if days < 0:
+            add(c, "Critical", "Chứng chỉ đã hết hạn")
+        elif days < 14:
+            add(c, "Major", "Chứng chỉ hết hạn sau %d ngày" % days)
+        elif days < 30:
+            add(c, "Minor", "Chứng chỉ hết hạn sau %d ngày" % days)
 
     probes = {}
     for name, ver in (("TLS 1.0", "TLSv1"), ("TLS 1.1", "TLSv1_1"), ("TLS 1.2", "TLSv1_2"), ("TLS 1.3", "TLSv1_3")):
         v = getattr(ssl.TLSVersion, ver, None)
+        if name == "TLS 1.3" and not ssl.HAS_TLSv1_3:
+            probes[name] = True if "TLSv1.3" in c["evidence"].get("negotiated", "") else None
+            continue
         probes[name] = tls_probe(host, port, v) if v is not None else None
     c["evidence"]["giao_thuc"] = {k: {True: "chấp nhận", False: "từ chối", None: "máy này không thử được"}[v]
                                   for k, v in probes.items()}
@@ -381,6 +460,10 @@ def check_security_txt(base):
     r = fetch(urljoin(base, "/.well-known/security.txt"))
     ok = "error" not in r and r["status"] == 200 and re.search(r"^\s*Contact:", r["body"], re.I | re.M)
     c["evidence"]["status"] = r.get("status", r.get("error"))
+    if "error" in r:
+        c["status"] = "BLOCKED"
+        c["findings"].append("Không tải được security.txt: %s" % r["error"])
+        return c
     if not ok:
         add(c, "Trivial", "Không có /.well-known/security.txt hợp lệ (RFC 9116)")
     else:
@@ -396,10 +479,16 @@ def check_security_txt(base):
 
 
 def main():
-    if len(sys.argv) != 3:
+    args = sys.argv[1:]
+    headers_file = None
+    if "--headers-file" in args:
+        i = args.index("--headers-file")
+        headers_file = args[i + 1] if i + 1 < len(args) else None
+        del args[i:i + 2]
+    if len(args) != 2 or ("--headers-file" in sys.argv and not headers_file):
         print(__doc__)
         sys.exit(2)
-    url, out = sys.argv[1], sys.argv[2]
+    url, out = args
     if not re.match(r"^https?://", url):
         url = "https://" + url
     u = urlsplit(url)
@@ -421,6 +510,24 @@ def main():
         VERIFY = False
         chain = follow(url)
         main_res = chain[-1]
+    blocked_note = None
+    if headers_file:
+        hdrs = []
+        for line in open(headers_file, encoding="utf-8"):
+            if ":" in line and not line.startswith(":"):
+                k, v = line.split(":", 1)
+                hdrs.append((k.strip().lower(), v.strip()))
+        final_guess = main_res.get("url", url) if "error" not in main_res else url
+        main_res = {"url": final_guess, "status": 200, "headers": hdrs, "body": "", "from_browser": True}
+        chain = [main_res]
+        blocked_note = "Ghi chú: header lấy từ Chrome (--headers-file) vì trang chặn script"
+    elif "error" not in main_res and main_res["status"] in (403, 429, 503) and (
+            hget(main_res, "cf-ray") or hget(main_res, "cf-mitigated") or hget(main_res, "x-amzn-waf-action")
+            or re.search(r"Just a moment|Attention Required|captcha|Access denied|Request blocked",
+                         main_res["body"], re.I)):
+        blocked_note = ("Ghi chú: trang chặn script (HTTP %s, có vẻ do chống bot). Header trang chặn có thể khác "
+                        "trang thật: lấy header bằng Chrome rồi chạy lại với --headers-file" % main_res["status"])
+        print("CẢNH BÁO: " + blocked_note[9:])
     if "error" in main_res:
         print("LỖI: không tải được %s: %s" % (url, main_res["error"]))
         print("Có thể cần VPN, hoặc trang chặn công cụ không phải trình duyệt. Phần kiểm tra bằng Chrome vẫn chạy được.")
@@ -451,10 +558,14 @@ def main():
                    check_cookies(chain, https), check_disclosure(main_res, final), check_cors(final)]
     checks.append(check_security_txt(final))
 
+    if blocked_note:
+        for c in checks[2:9]:
+            c["findings"].append(blocked_note)
     if cert_error:
         for c in checks[2:]:
             c["findings"].append("Ghi chú: header đọc khi bỏ qua kiểm tra chứng chỉ (chứng chỉ lỗi, xem TC-SEC02)")
     result = {"target": url, "final_url": final, "http_status": main_res.get("status"), "cert_error": cert_error,
+              "blocked_note": blocked_note, "headers_from_browser": bool(headers_file),
               "scanned_at": datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S %z"),
               "duration_s": round(time.time() - started, 1), "requests": REQUESTS,
               "response_headers": [(k, v) for k, v in main_res.get("headers", []) if k != "set-cookie"],

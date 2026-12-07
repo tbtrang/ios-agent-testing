@@ -42,6 +42,10 @@ python3 -I "$SKILL/scripts/scan.py" "<BASE_URL>" "<REPORT_DIR>"
 
 Script in từng check dạng `TC-SECxx | Tên | PASS/FAIL/BLOCKED | Severity` kèm phát hiện, và ghi chi tiết vào `REPORT_DIR/scan.json` (header, chuỗi redirect, danh sách request đã gửi). Đọc `scan.json` khi cần bằng chứng cho report.
 
+Script tự chuyển sang curl/openssl khi Python của máy không bắt tay được TLS (ví dụ server chỉ nhận TLS 1.3). Gặp `CẢNH BÁO: trang chặn script` (thường HTTP 403 từ Cloudflare/WAF chống bot): header đang đọc là của trang chặn, không phải trang thật. Làm Bước 4 trước, rồi lấy header trang thật bằng `browser_network_request` (request số 1 của lần mở trang, `part: "response-headers"`), ghi vào `REPORT_DIR/browser-headers.txt` (bỏ cookie, token), giữ bản cũ bằng `cp scan.json scan-blocked-403.json`, rồi chạy lại:
+`python3 -I "$SKILL/scripts/scan.py" "<BASE_URL>" "<REPORT_DIR>" --headers-file "<REPORT_DIR>/browser-headers.txt"`.
+Với trang bị chặn, TC-SEC09 (CORS) thường thành BLOCKED; trang 404 và security.txt thì mở bằng Chrome để kiểm tra.
+
 Kết quả script là dữ liệu thô, không phải kết luận cuối: xem lại từng FAIL với bối cảnh. Ví dụ: thiếu CSP trên trang tĩnh giới thiệu ít rủi ro hơn trên trang có đăng nhập; `LỖI: không tải được` có thể do cần VPN hoặc trang chặn công cụ không phải trình duyệt, kiểm chứng bằng Chrome ở Bước 4 trước khi ghi BLOCKED.
 
 ## Bước 4: Kiểm tra bằng trình duyệt (TC-SEC11–15)
