@@ -40,9 +40,23 @@ bash ios-agent-testing/web-app-tester/install.sh
 
 Hướng dẫn từng bước cho người mới: [web-app-tester/GUIDE.md](web-app-tester/GUIDE.md). Tài liệu đầy đủ: [web-app-tester/README.md](web-app-tester/README.md).
 
+## Kiểm tra bảo mật web: web-security-tester
+
+`web-security-tester` kiểm tra bảo mật **thụ động** một trang web từ 1 URL: HTTPS/TLS và chứng chỉ, security header (CSP, HSTS, X-Frame-Options...), cờ cookie, CORS, lộ phiên bản, mixed content, form mật khẩu, thư viện JS có lỗ hổng đã biết, tracker chạy trước khi người dùng đồng ý cookie. Chỉ gửi request như trình duyệt bình thường, không tấn công, chạy được trên production. Report cùng định dạng, kèm cách sửa cho từng lỗi.
+
+```bash
+bash ios-agent-testing/web-security-tester/install.sh
+```
+
+```
+/web-security-tester https://example.com
+```
+
+Chi tiết: [web-security-tester/README.md](web-security-tester/README.md).
+
 ## Skill đi kèm: đẩy kết quả lên BrowserStack
 
-`browserstack-test-report` đọc `report.md` do `ios-app-tester` hoặc `web-app-tester` tạo ra và đưa lên **BrowserStack Test Management**: tự tạo folder và test case nếu chưa có, tạo Test Run, gửi kết quả PASS/FAIL/BLOCKED kèm ghi chú và bug. Screenshot chỉ được gửi khi bạn đồng ý (`--attach`).
+`browserstack-test-report` đọc `report.md` do `ios-app-tester`, `web-app-tester` hoặc `web-security-tester` tạo ra và đưa lên **BrowserStack Test Management**: tự tạo folder và test case nếu chưa có, tạo Test Run, gửi kết quả PASS/FAIL/BLOCKED kèm ghi chú và bug. Screenshot chỉ được gửi khi bạn đồng ý (`--attach`).
 
 ```bash
 bash ios-agent-testing/browserstack-test-report/install.sh
@@ -60,6 +74,7 @@ Lần đầu, skill tạo file `~/.browserstack/credentials` để bạn tự đ
 
 - iOS (yêu cầu, các bước setup Simulator và iPhone thật, viết test case, quy tắc an toàn): [ios-app-tester/README.md](ios-app-tester/README.md)
 - Web: [web-app-tester/README.md](web-app-tester/README.md)
+- Bảo mật web: [web-security-tester/README.md](web-security-tester/README.md)
 
 ## Tạo file zip để chia sẻ
 
