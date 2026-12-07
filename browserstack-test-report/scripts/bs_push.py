@@ -142,9 +142,13 @@ def parse_report(report_dir):
     text = open(path, encoding="utf-8").read()
     m = re.search(r"^#\s*Test Report:\s*(.+)$", text, re.M)
     meta = {"app": m.group(1).strip() if m else os.path.basename(os.path.dirname(report_dir.rstrip("/")))}
-    for key, label in (("time", "Thời gian"), ("device", "Thiết bị"), ("env", "Môi trường"), ("build", "Bản build")):
+    for key, label in (("time", "Thời gian"), ("device", "Thiết bị"), ("env", "Môi trường"), ("build", "Bản build"),
+                       ("source", "Nguồn")):
         mm = re.search(r"^-\s*" + label + r":\s*(.+)$", text, re.M)
         meta[key] = mm.group(1).strip() if mm else ""
+    # report cũ của ios-app-tester không có dòng "- Nguồn:"
+    if not re.match(r"^[a-z0-9-]+$", meta["source"]):
+        meta["source"] = "ios-app-tester"
     results = []
     for line in text.splitlines():
         if not line.strip().startswith("|"):
@@ -215,7 +219,7 @@ def find_or_create_folder(api, project, name, dry):
     return js["folder"]["id"]
 
 
-def map_test_cases(api, project, folder_id, results, report_dir, dry):
+def map_test_cases(api, project, folder_id, results, report_dir, dry, source="ios-app-tester"):
     existing = {}
     if folder_id != "NEW-FOLDER":
         for tc in api.paged("/api/v2/projects/%s/test-cases" % project, "test_cases",
@@ -234,7 +238,7 @@ def map_test_cases(api, project, folder_id, results, report_dir, dry):
             mapping[r["tc"]] = "NEW-" + r["tc"]
             continue
         info = parse_test_case_file(report_dir, r["tc"])
-        body = {"name": title, "case_type": "Functional", "tags": ["ios-app-tester"]}
+        body = {"name": title, "case_type": "Functional", "tags": [source]}
         if info.get("priority"):
             body["priority"] = info["priority"]
         if info.get("preconditions"):
@@ -297,7 +301,8 @@ def cmd_push(api, a):
             % (old.get("test_run"), old.get("project")), 3)
     meta, results, bugs = parse_report(rd)
     folder = a.folder or meta["app"]
-    run_name = a.run_name or "%s | %s | %s" % (meta["app"], os.path.basename(rd), meta["device"] or "iOS")
+    fallback_device = "web" if meta["source"] == "web-app-tester" else "iOS"
+    run_name = a.run_name or "%s | %s | %s" % (meta["app"], os.path.basename(rd), meta["device"] or fallback_device)
     print("Report: %s | %d test case | project %s | folder '%s'" % (meta["app"], len(results), a.project, folder))
     for r in results:
         print("  %s %s: %s%s" % (r["tc"], r["name"], r["status"],
@@ -305,16 +310,16 @@ def cmd_push(api, a):
 
     api.ok("GET", "/api/v2/projects/%s" % a.project, what="kiểm tra project " + a.project)
     folder_id = find_or_create_folder(api, a.project, folder, a.dry_run)
-    mapping = map_test_cases(api, a.project, folder_id, results, rd, a.dry_run)
+    mapping = map_test_cases(api, a.project, folder_id, results, rd, a.dry_run, meta["source"])
     if a.dry_run:
         print("[dry-run] sẽ tạo test run '%s' với %d test case và gửi kết quả. Chưa gửi gì." % (run_name, len(results)))
         print("DRY_RUN_OK")
         return
-    desc = "Thiết bị: %s\nMôi trường: %s\nBản build: %s\nThời gian: %s\nNguồn: ios-app-tester (%s)" % (
-        meta["device"], meta["env"], meta["build"], meta["time"], os.path.basename(rd))
+    desc = "Thiết bị: %s\nMôi trường: %s\nBản build: %s\nThời gian: %s\nNguồn: %s (%s)" % (
+        meta["device"], meta["env"], meta["build"], meta["time"], meta["source"], os.path.basename(rd))
     js = api.ok("POST", "/api/v2/projects/%s/test-runs" % a.project,
                 {"test_run": {"name": run_name, "description": desc, "run_state": "in_progress",
-                              "tags": ["ios-app-tester"], "test_cases": list(mapping.values())}},
+                              "tags": [meta["source"]], "test_cases": list(mapping.values())}},
                 what="tạo test run")
     run = js.get("testrun") or js.get("test_run") or {}
     run_id = run.get("identifier")

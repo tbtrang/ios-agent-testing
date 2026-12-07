@@ -1,6 +1,6 @@
 # iOS Agent Testing
 
-Skill cho **Claude Code** giúp AI agent tự setup, kết nối và kiểm thử **bất kỳ app iOS nào**, trên **iOS Simulator** hoặc **iPhone thật** (qua WebDriverAgent). Đổi app chỉ cần đổi tên.
+Skill cho **Claude Code** giúp AI agent tự setup, kết nối và kiểm thử **bất kỳ app iOS nào**, trên **iOS Simulator** hoặc **iPhone thật** (qua WebDriverAgent). Đổi app chỉ cần đổi tên. Có thêm skill test **web app trên Chrome** (xem bên dưới).
 
 ```
 /ios-app-tester elfie            # chạy tất cả test case
@@ -23,9 +23,24 @@ Cập nhật sau khi `git pull`:
 bash ios-agent-testing/ios-app-tester/install.sh --update
 ```
 
+## Test web app trên Chrome: `web-app-tester`
+
+Đưa 1 URL, agent tự setup Chrome qua **Playwright MCP**, chạy bộ smoke test có sẵn (mở trang, lỗi console/mạng, điều hướng, hiển thị mobile), viết `report.md` và `bugs.md` cùng định dạng với `ios-app-tester`.
+
+```bash
+bash ios-agent-testing/web-app-tester/install.sh
+```
+
+```
+/web-app-tester https://staging.shop.vn   # tạo cấu hình từ URL và chạy smoke test
+/web-app-tester shop TC-002               # chạy lại 1 test case
+```
+
+Hướng dẫn đầy đủ: [web-app-tester/README.md](web-app-tester/README.md)
+
 ## Skill đi kèm: đẩy kết quả lên BrowserStack
 
-`browserstack-test-report` đọc `report.md` do `ios-app-tester` tạo ra và đưa lên **BrowserStack Test Management**: tự tạo folder và test case nếu chưa có, tạo Test Run, gửi kết quả PASS/FAIL/BLOCKED kèm ghi chú và bug. Screenshot chỉ được gửi khi bạn đồng ý (`--attach`).
+`browserstack-test-report` đọc `report.md` do `ios-app-tester` hoặc `web-app-tester` tạo ra và đưa lên **BrowserStack Test Management**: tự tạo folder và test case nếu chưa có, tạo Test Run, gửi kết quả PASS/FAIL/BLOCKED kèm ghi chú và bug. Screenshot chỉ được gửi khi bạn đồng ý (`--attach`).
 
 ```bash
 bash ios-agent-testing/browserstack-test-report/install.sh
@@ -39,7 +54,7 @@ Lần đầu, skill tạo file `~/.browserstack/credentials` để bạn tự đ
 
 ## Tài liệu
 
-Hướng dẫn đầy đủ (yêu cầu, các bước setup Simulator và iPhone thật, viết test case, quy tắc an toàn): [ios-app-tester/README.md](ios-app-tester/README.md)
+Hướng dẫn đầy đủ cho iOS (yêu cầu, các bước setup Simulator và iPhone thật, viết test case, quy tắc an toàn): [ios-app-tester/README.md](ios-app-tester/README.md)
 
 ## Tạo file zip để chia sẻ
 
