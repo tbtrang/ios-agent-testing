@@ -9,7 +9,7 @@ The examples use `https://staging.shop.vn`; replace it with your own URL.
 ## Step 0: What you need
 
 - A **Mac** (Linux works too).
-- **Claude Code** installed and signed in. Check: open **Terminal**, type `claude --version`, and you should see a version number.
+- **Claude Code**, either the **Claude desktop app** (Code tab) or the `claude` command in Terminal. Check the Terminal one: type `claude --version`. If you see `command not found`, use the desktop app (see Step 4) or install the CLI from https://code.claude.com/docs.
 - The **URL** of the site to test, and whether it is staging/dev or production.
 
 ## Step 1: Install Node.js and Google Chrome
@@ -54,16 +54,20 @@ bash ~/ios-agent-testing/browserstack-test-report/install.sh
 
 ## Step 4: Create the workspace and connect Chrome (first time only)
 
+In Terminal, create the workspace:
+
 ```bash
 bash ~/.claude/skills/web-app-tester/scripts/init-workspace.sh
-cd ~/web-tests
-claude
 ```
 
-- Claude Code opens in `~/web-tests`. If it asks whether to use the MCP server **`playwright`**, choose **Yes / Use this server**.
-- Check: type `/mcp` in Claude Code. `playwright` should show as **connected**.
+Then open Claude Code **in the folder `~/web-tests`**, in one of two ways:
 
-> From now on, always start Claude Code **inside `~/web-tests`** for web testing (`cd ~/web-tests && claude`).
+- **Claude desktop app**: open the **Code** tab, start a new session, and choose the folder `web-tests` in your home folder. (In the folder picker, press ⌘ + Shift + G and type `~/web-tests`.)
+- **Terminal** (only if `claude --version` works): `cd ~/web-tests && claude`
+
+If it asks whether to use the MCP server **`playwright`**, choose **Yes / Use this server**. Check: type `/mcp` in Claude Code; `playwright` should show as **connected**.
+
+> From now on, always start Claude Code **in the `~/web-tests` folder** for web testing.
 
 ## Step 5: Run the smoke test
 
@@ -120,9 +124,7 @@ The skill helps you create the BrowserStack credentials file, pick a project, an
 
 ## Next time
 
-```bash
-cd ~/web-tests && claude
-```
+Open Claude Code in `~/web-tests` (desktop app Code tab, or `cd ~/web-tests && claude`), then:
 
 ```
 /web-app-tester staging-shop-vn            # rerun all tests for a site you already set up
@@ -151,6 +153,7 @@ Write what you know about the site (cookie banner, known errors, things not to c
 | Problem | Fix |
 |---------|-----|
 | `/web-app-tester` is not found | Step 3 not done, or you didn't start a new Claude Code session after installing |
+| `claude: command not found` in Terminal | The CLI isn't installed. Use the Claude desktop app's Code tab with folder `~/web-tests` instead |
 | Claude says there are no Playwright tools | Claude Code wasn't started in `~/web-tests`, or the `playwright` server wasn't approved. Redo Step 4 and check with `/mcp` |
 | `[THIẾU] Node.js` or `[THIẾU] Google Chrome` (missing) | Redo Step 1, then close and reopen Terminal |
 | `CẢNH BÁO: không kết nối được ...` (cannot connect) | The site needs VPN or an internal network: turn on VPN and run again |
