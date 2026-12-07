@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "-y", "@playwright/mcp@latest",
+        "--browser", "chrome",
+        "--user-data-dir", "__WS__/.browser-profile",
+        "--output-dir", "__WS__/.playwright-output",
+        "--file-paths", "absolute"
+      ]
+    }
+  }
+}

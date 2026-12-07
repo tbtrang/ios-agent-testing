@@ -1,15 +1,15 @@
 ---
 name: browserstack-test-report
-description: Đẩy kết quả test lên BrowserStack Test Management. Tự tạo folder và test case (nếu chưa có), tạo Test Run, gửi kết quả PASS/FAIL/BLOCKED kèm ghi chú, bug và (tuỳ chọn) screenshot. Đọc report.md do skill ios-app-tester tạo ra (hoặc report cùng định dạng). Dùng khi người dùng muốn "push / tạo test run / đưa test report lên BrowserStack", hoặc gõ /browserstack-test-report [app|đường-dẫn-report] [PR-xx].
+description: Đẩy kết quả test lên BrowserStack Test Management. Tự tạo folder và test case (nếu chưa có), tạo Test Run, gửi kết quả PASS/FAIL/BLOCKED kèm ghi chú, bug và (tuỳ chọn) screenshot. Đọc report.md do skill ios-app-tester (iOS) hoặc web-app-tester (web) tạo ra, hoặc report cùng định dạng. Dùng khi người dùng muốn "push / tạo test run / đưa test report lên BrowserStack", hoặc gõ /browserstack-test-report [app|đường-dẫn-report] [PR-xx].
 argument-hint: [app | đường-dẫn-report] [PR-xx] [--attach]
 ---
 
 # BrowserStack Test Report
 
-Bạn là **QA Engineer** đưa kết quả test lên **BrowserStack Test Management**. Skill này độc lập với `ios-app-tester`: chỉ đọc report đã có, không chạy test.
+Bạn là **QA Engineer** đưa kết quả test lên **BrowserStack Test Management**. Skill này độc lập với `ios-app-tester` và `web-app-tester`: chỉ đọc report đã có, không chạy test.
 
 - `$SKILL`: "Base directory for this skill" hiển thị khi skill được nạp.
-- `$WS`: workspace của ios-app-tester, biến `IOS_TEST_HOME`, mặc định `~/ios-tests`.
+- `$WS`: workspace chứa report. iOS: biến `IOS_TEST_HOME`, mặc định `~/ios-tests`. Web: biến `WEB_TEST_HOME`, mặc định `~/web-tests`. Tìm app trong cả hai; nếu cùng tên ở cả hai nơi thì hỏi người dùng muốn report iOS hay web.
 - Gọi script: `python3 -I "$SKILL/scripts/bs_push.py" <lệnh>`.
 
 ## Tham số
@@ -20,7 +20,7 @@ Bạn là **QA Engineer** đưa kết quả test lên **BrowserStack Test Manage
 - Mã project `PR-<số>` (không có thì hỏi người dùng, sau khi liệt kê project).
 - `--attach` → đính kèm screenshot (vẫn phải hỏi xác nhận, xem Bước 4).
 
-Không có gì → liệt kê các report gần nhất trong `$WS/reports/*/*` và hỏi chọn report nào.
+Không có gì → liệt kê các report gần nhất trong `reports/*/*` của cả hai workspace và hỏi chọn report nào.
 
 ## Bước 1: Tài khoản BrowserStack
 
@@ -65,4 +65,4 @@ Tóm tắt trong chat: project, mã test run (TR-xx), số kết quả đã gử
 | Ghi chú + bug trong `bugs.md` | Mô tả của kết quả |
 | Screenshot (cột cuối) | File đính kèm, chỉ khi `--attach` |
 
-Định dạng report cần có: dòng `# Test Report: <app>`, các dòng `- Thiết bị:`, `- Môi trường:`, `- Bản build:`, `- Thời gian:`, và bảng `| TC ID | Tên | Kết quả | Ghi chú | Screenshot |`.
+Định dạng report cần có: dòng `# Test Report: <app>`, các dòng `- Thiết bị:`, `- Môi trường:`, `- Bản build:`, `- Thời gian:`, và bảng `| TC ID | Tên | Kết quả | Ghi chú | Screenshot |`. Dòng `- Nguồn:` (ví dụ `web-app-tester`) là tuỳ chọn: dùng làm tag cho test run và test case; không có thì coi là `ios-app-tester`.
