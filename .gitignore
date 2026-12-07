@@ -7,3 +7,6 @@ ios-test-agent/
 # macOS
 .DS_Store
 ._*
+
+# File tạm của Playwright MCP (snapshot trang khi chạy web-app-tester)
+.playwright-mcp/
