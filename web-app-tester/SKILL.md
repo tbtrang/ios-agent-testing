@@ -64,7 +64,7 @@ Sau khi tạo mới:
 
 Nếu `ENVIRONMENT="production"`: **hỏi xác nhận** trước khi chạy (mỗi lần chạy), nhắc rằng agent sẽ không nhập mật khẩu/OTP, không gửi form và không ghi dữ liệu thật.
 
-Chạy `bash "$SKILL/scripts/prepare.sh" <app>`. Lấy `REPORT_DIR=`, `BASE_URL=`, `VIEWPORT=`, `MOBILE_VIEWPORT=`, `ALLOWED_HOSTS=`, `BROWSER=`, `OS=` từ kết quả.
+Chạy `bash "$SKILL/scripts/prepare.sh" <app>`. Lấy `REPORT_DIR=`, `BASE_URL=`, `VIEWPORT=`, `MOBILE_VIEWPORT=`, `ALLOWED_HOSTS=`, `BROWSER=`, `OS=`, `SECRETS_FILE=`, `SECRETS_PREFIX=`, `HAS_CREDENTIALS=` từ kết quả. Có tài khoản test (`HAS_CREDENTIALS=yes`) thì dùng khi test case cần đăng nhập/đăng ký — đọc từ `secrets.env`, không in mật khẩu ra report/chat (xem `reference/rules.md`, mục "Đăng nhập và tài khoản test").
 - `CẢNH BÁO: không kết nối được` → có thể cần VPN; vẫn thử mở bằng Chrome ở bước sau, không được thì báo người dùng và dừng.
 - `HTTP 4xx/5xx` → ghi lại, kiểm chứng bằng Chrome (một số trang chặn curl nhưng mở bình thường trong trình duyệt).
 

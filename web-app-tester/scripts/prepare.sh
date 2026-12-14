@@ -42,6 +42,14 @@ fi
 REPORT_DIR="$WS/reports/$APP/$(date +%Y-%m-%d_%H%M%S)"
 mkdir -p "$REPORT_DIR"
 
+# Tài khoản test (nếu có). Chỉ báo CÓ/KHÔNG + đường dẫn, KHÔNG in giá trị email/mật khẩu.
+SECRETS="$WS/apps/$APP/secrets.env"
+PREFIX="$(printf '%s' "$APP" | tr 'a-z-' 'A-Z_' | tr -cd 'A-Z0-9_')"
+HAS_CREDENTIALS="no"
+if [ -f "$SECRETS" ] && grep -Eq "^${PREFIX}_TEST_(EMAIL|PASSWORD)=.+" "$SECRETS"; then
+  HAS_CREDENTIALS="yes"
+fi
+
 echo "READY"
 echo "APP_NAME=$APP_NAME"
 echo "BASE_URL=$BASE_URL"
@@ -54,3 +62,6 @@ echo "MOBILE_VIEWPORT=$MOBILE_VIEWPORT"
 echo "BROWSER=${CHROME:-Google Chrome (không đọc được phiên bản)}"
 echo "OS=$OS"
 echo "REPORT_DIR=$REPORT_DIR"
+echo "SECRETS_FILE=$SECRETS"
+echo "SECRETS_PREFIX=$PREFIX"
+echo "HAS_CREDENTIALS=$HAS_CREDENTIALS"

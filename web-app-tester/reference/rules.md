@@ -46,11 +46,23 @@
 - Gặp trang đăng nhập, captcha, xác thực 2 bước: **dừng**, nhờ người dùng tự làm trong cửa sổ Chrome đang mở, chờ họ báo xong rồi tiếp tục. Không làm được → BLOCKED.
 - Link dẫn ra tên miền ngoài `ALLOWED_HOSTS`: không mở tiếp, ghi chú.
 
+## Đăng nhập và tài khoản test (secrets.env)
+
+Mỗi app có file `secrets.env` trong thư mục của nó (`$WS/apps/<app>/secrets.env`, ngoài git, chmod 600). `prepare.sh` in ra `SECRETS_FILE`, `SECRETS_PREFIX` và `HAS_CREDENTIALS=yes/no` (chỉ báo có hay không, không in giá trị).
+
+- Khi một test case cần đăng nhập/đăng ký và `HAS_CREDENTIALS=yes`: đọc giá trị bằng script, **không** in ra chat/report. Ví dụ lấy email:
+  `bash -c 'set -a; . "$SECRETS_FILE"; printf "%s" "${SECRETS_PREFIX}_TEST_EMAIL"' ` — hoặc `grep` đúng dòng rồi dùng trực tiếp trong `browser_type`. Mật khẩu: điền thẳng vào ô bằng `browser_type`, **tuyệt đối không** echo ra, không ghi vào report/bugs/chat, không chụp màn hình lộ ô mật khẩu đã hiện chữ.
+- `HAS_CREDENTIALS=no` (file trống): không tự bịa tài khoản. Nhờ người dùng tự đăng nhập trong cửa sổ Chrome, hoặc ghi BLOCKED cho bước cần đăng nhập.
+- **Đăng ký tài khoản mới (signup):** sinh email bằng `bash "$SKILL/scripts/gen-email.sh" <app>` → dạng `move78test+<app><random>@gmail.com`. Mọi địa chỉ này về cùng một hộp thư (Gmail bỏ phần sau dấu `+`), nên mỗi lần đăng ký ra một email khác mà không cần tạo Gmail mới. Mật khẩu: lấy `<APP>_TEST_PASSWORD` trong secrets.env, nếu trống thì `TEST_PASSWORD_DEFAULT` trong `$WS/secrets.env`.
+- **Email không phải bí mật** (mật khẩu mới là): sau khi đăng ký, ghi email vừa tạo vào report và gợi ý người dùng lưu vào `secrets.env` (`<APP>_TEST_EMAIL`) để lần sau đăng nhập lại. KHÔNG ghi mật khẩu.
+- **Production:** có `secrets.env` cũng KHÔNG tự đăng ký/đăng nhập ghi dữ liệu nếu người dùng chưa đồng ý cho bước đó trong chat (xem "Tuyệt đối không làm"). Ưu tiên luồng signup/login trên **staging/dev**.
+- **SSO (Google/Apple) và OTP/2FA:** agent không tự làm được — dừng, nhờ người dùng, hoặc BLOCKED. `OTP_NOTE` trong secrets.env chỉ là ghi chú cách lấy mã, không phải để agent tự vượt 2FA.
+
 ## Tuyệt đối không làm
 
 - Không chạy test khi `ENVIRONMENT="production"` nếu người dùng chưa xác nhận trong chat cho **lần chạy này**.
-- **Không tự nhập mật khẩu, mã OTP, hay tạo tài khoản trên production.** Người dùng tự đăng nhập trong cửa sổ Chrome; không đọc lại hay ghi mật khẩu vào report, chat, file.
-- Trên staging/dev: chỉ dùng tài khoản test mà người dùng cung cấp hoặc `notes.md` chỉ tới. Không lặp lại mật khẩu trong report hay chat.
+- **Không tự nhập mã OTP hay tạo tài khoản trên production** nếu người dùng chưa đồng ý cho bước đó trong chat. Mật khẩu từ `secrets.env` chỉ dùng để điền vào ô đăng nhập; không đọc lại, không ghi vào report, chat, file.
+- Trên staging/dev: chỉ dùng tài khoản test trong `secrets.env` (hoặc `notes.md` chỉ tới). Không lặp lại mật khẩu trong report hay chat.
 - Không mua hàng, không thanh toán, không nhập thẻ, không đổi điểm/quà thật, không gửi tin nhắn, email hay form liên hệ cho người thật.
 - Không nhập dữ liệu cá nhân thật; chỉ dùng dữ liệu giả.
 - **Trên production:** không bấm nút nào ghi dữ liệu (lưu, gửi, đăng ký, đặt hàng, xác nhận...) trừ khi người dùng đồng ý cho bước đó trong chat. Gặp bước như vậy: chụp màn hình, ghi chú, dừng hỏi người dùng hoặc ghi BLOCKED.

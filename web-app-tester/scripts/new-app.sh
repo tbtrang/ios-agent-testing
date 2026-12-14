@@ -52,8 +52,32 @@ MOBILE_VIEWPORT="390x844"
 ALLOWED_HOSTS=""
 CONF
 
+# Tài khoản test: file secrets.env riêng cho app này (nằm trong workspace, ngoài git, chmod 600).
+# Người dùng tự điền; agent đọc lúc chạy, KHÔNG in mật khẩu ra report/chat.
+PREFIX="$(printf '%s' "$NAME" | tr 'a-z-' 'A-Z_' | tr -cd 'A-Z0-9_')"
+SECRETS="$WS/apps/$NAME/secrets.env"
+rm -f "$WS/apps/$NAME/secrets.env.example"   # bỏ file mẫu thừa nếu lỡ copy từ template
+if [ ! -f "$SECRETS" ]; then
+  cat > "$SECRETS" <<SEC
+# Tài khoản TEST cho "$NAME". Tự điền giá trị, KHÔNG gõ mật khẩu vào chat, KHÔNG commit.
+# Agent đọc file này lúc chạy để điền đăng nhập/đăng ký; không in mật khẩu ra report/chat.
+# Chỉ dùng tài khoản test + dữ liệu giả. Google/Apple SSO và OTP/2FA agent không tự làm được.
+#
+# ĐĂNG NHẬP lại tài khoản đã có: điền EMAIL + PASSWORD cố định bên dưới.
+# ĐĂNG KÝ mới mỗi lần: để EMAIL trống — agent sinh move78test+<app><random>@gmail.com
+#   bằng gen-email.sh (dùng TEST_EMAIL_BASE ở $WS/secrets.env), mật khẩu lấy PASSWORD
+#   bên dưới hoặc TEST_PASSWORD_DEFAULT ở $WS/secrets.env.
+${PREFIX}_TEST_EMAIL=
+${PREFIX}_TEST_PASSWORD=
+${PREFIX}_TEST_OTP_NOTE=
+SEC
+  chmod 600 "$SECRETS"
+fi
+
 echo "APP=$NAME"
 echo "APP_DIR=$WS/apps/$NAME"
+echo "SECRETS_FILE=$SECRETS"
+echo "SECRETS_PREFIX=$PREFIX"
 echo "BASE_URL=$URL"
 echo "ENVIRONMENT=$ENVIRONMENT"
 if [ "$ENVIRONMENT" = production ]; then
