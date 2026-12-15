@@ -38,11 +38,20 @@
 - App crash hoặc treo: chụp màn hình, ghi bug Severity **Critical**, mở lại app (Simulator: `xcrun simctl launch <UDID> <BUNDLE_ID>`; iPhone thật: `wda.sh launch <BUNDLE_ID>`), tiếp tục test case kế tiếp.
 - iPhone thật mất kết nối WDA (`WDA chưa chạy`): chạy lại `start-wda.sh` rồi `wda.sh launch <BUNDLE_ID>`, ghi chú trong report.
 
+## Đăng nhập và tài khoản test (secrets.env)
+
+Mỗi app có file `secrets.env` trong thư mục của nó (`$WS/apps/<app>/secrets.env`, ngoài git, chmod 600). `prepare.sh` in ra `SECRETS_FILE`, `SECRETS_PREFIX` và `HAS_CREDENTIALS=yes/no` (chỉ báo có hay không, không in giá trị).
+
+- Khi test case cần đăng nhập/đăng ký và `HAS_CREDENTIALS=yes`: đọc giá trị từ secrets.env để điền, **không** in mật khẩu ra chat/report/screenshot.
+- Đăng ký mới: sinh email bằng `bash "$SKILL/scripts/gen-email.sh" <app>` → `move78test+<app><random>@gmail.com` (mọi địa chỉ về cùng hộp thư, không cần tạo Gmail mới). Mật khẩu: `<APP>_TEST_PASSWORD`, nếu trống thì `TEST_PASSWORD_DEFAULT` ở `$WS/secrets.env`.
+- `HAS_CREDENTIALS=no`: không bịa tài khoản. Nhờ người dùng tự đăng nhập trên thiết bị, hoặc ghi BLOCKED.
+- **Apple/Google SSO và OTP/2FA:** agent không tự làm được — dừng, nhờ người dùng, hoặc BLOCKED.
+
 ## Tuyệt đối không làm
 
 - Không chạy test khi `ENVIRONMENT="production"` nếu người dùng chưa xác nhận trong chat cho **lần chạy này**.
-- **Không tự nhập mật khẩu, mã OTP, hay tạo tài khoản trên production.** Dừng lại, nhờ người dùng tự làm bước đó trên simulator, rồi tiếp tục.
-- Trên staging/dev: chỉ dùng tài khoản test mà người dùng cung cấp hoặc `notes.md` chỉ tới. Không lặp lại mật khẩu trong report hay chat.
+- **Không tự nhập mã OTP hay tạo tài khoản trên production** nếu người dùng chưa đồng ý cho bước đó trong chat. Mật khẩu từ `secrets.env` chỉ dùng để điền vào ô đăng nhập; không đọc lại, không ghi vào report, chat, file.
+- Trên staging/dev: chỉ dùng tài khoản test trong `secrets.env` (hoặc `notes.md` chỉ tới). Không lặp lại mật khẩu trong report hay chat.
 - Không mua hàng, không thanh toán, không đổi điểm/quà thật, không gửi tin nhắn cho người thật.
 - Không nhập dữ liệu cá nhân hay sức khỏe thật; chỉ dùng dữ liệu giả.
 - **Trên tài khoản production / iPhone cá nhân:** không bấm nút nào ghi dữ liệu vào tài khoản (lưu, gửi, xác nhận, ghi nhận chỉ số...) trừ khi người dùng đồng ý cho bước đó trong chat. Gặp popup như vậy: chụp màn hình, ghi chú, dừng hỏi người dùng hoặc ghi BLOCKED.

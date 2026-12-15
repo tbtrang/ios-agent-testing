@@ -58,7 +58,7 @@ Nếu `$WS/apps/<app>/app.conf` chưa có:
 
 Nếu `ENVIRONMENT="production"`: **hỏi xác nhận** trước khi chạy (mỗi lần chạy), nhắc rằng agent sẽ không nhập mật khẩu/OTP và không ghi dữ liệu thật.
 
-Chạy `bash "$SKILL/scripts/prepare.sh" <app>`. Lấy `REPORT_DIR=`, `UDID=`, `DEVICE_TYPE=` (và `CONTROL=` với iPhone thật) từ kết quả. Gặp `LỖI`/`CẦN LÀM` → giải thích cách sửa và dừng.
+Chạy `bash "$SKILL/scripts/prepare.sh" <app>`. Lấy `REPORT_DIR=`, `UDID=`, `DEVICE_TYPE=` (và `CONTROL=` với iPhone thật), `SECRETS_FILE=`, `SECRETS_PREFIX=`, `HAS_CREDENTIALS=` từ kết quả. Gặp `LỖI`/`CẦN LÀM` → giải thích cách sửa và dừng. Có tài khoản test (`HAS_CREDENTIALS=yes`) thì dùng khi test case cần đăng nhập/đăng ký — đọc từ `secrets.env`, không in mật khẩu ra report/chat (xem `reference/rules.md`, mục "Đăng nhập và tài khoản test").
 
 ## Bước 5: Chạy test
 

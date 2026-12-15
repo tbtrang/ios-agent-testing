@@ -22,6 +22,14 @@ APP_NAME="${APP_NAME:-$APP}"; DEVICE="${DEVICE:-}"; APP_PATH="${APP_PATH:-}"
 APP_LANGUAGE="${APP_LANGUAGE:-}"; ENVIRONMENT="${ENVIRONMENT:-staging}"
 DEVICE_TYPE="${DEVICE_TYPE:-simulator}"; export REAL_DEVICE_UDID="${REAL_DEVICE_UDID:-}"
 
+# Tài khoản test (nếu có). Chỉ báo CÓ/KHÔNG + đường dẫn, KHÔNG in giá trị email/mật khẩu.
+SECRETS="$WS/apps/$APP/secrets.env"
+PREFIX="$(printf '%s' "$APP" | tr 'a-z-' 'A-Z_' | tr -cd 'A-Z0-9_')"
+HAS_CREDENTIALS="no"
+if [ -f "$SECRETS" ] && grep -Eq "^${PREFIX}_TEST_(EMAIL|PASSWORD)=.+" "$SECRETS"; then
+  HAS_CREDENTIALS="yes"
+fi
+
 REPORT_DIR="$WS/reports/$APP/$(date +%Y-%m-%d_%H%M%S)"
 
 # ---------- iPhone thật ----------
@@ -49,6 +57,9 @@ if [ "$DEVICE_TYPE" = "real" ]; then
   echo "WDA_URL=$WDA_URL"
   echo "CONTROL=bash $DIR/wda.sh <lệnh>"
   echo "REPORT_DIR=$REPORT_DIR"
+  echo "SECRETS_FILE=$SECRETS"
+  echo "SECRETS_PREFIX=$PREFIX"
+  echo "HAS_CREDENTIALS=$HAS_CREDENTIALS"
   exit 0
 fi
 
@@ -116,3 +127,6 @@ echo "DEVICE=$DEVICE"
 echo "IOS_VERSION=$IOS_VERSION"
 echo "UDID=$UDID"
 echo "REPORT_DIR=$REPORT_DIR"
+echo "SECRETS_FILE=$SECRETS"
+echo "SECRETS_PREFIX=$PREFIX"
+echo "HAS_CREDENTIALS=$HAS_CREDENTIALS"

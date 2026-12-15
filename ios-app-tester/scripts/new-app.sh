@@ -69,11 +69,35 @@ ENVIRONMENT="$( [ "$DEVICE_TYPE" = real ] && echo production || echo staging )"
 APP_LANGUAGE=""
 EOF
 
+# Tài khoản test: file secrets.env riêng cho app này (trong workspace, ngoài git, chmod 600).
+# Người dùng tự điền; agent đọc lúc chạy, KHÔNG in mật khẩu ra report/chat.
+PREFIX="$(printf '%s' "$NAME" | tr 'a-z-' 'A-Z_' | tr -cd 'A-Z0-9_')"
+SECRETS="$WS/apps/$NAME/secrets.env"
+rm -f "$WS/apps/$NAME/secrets.env.example"   # bỏ file mẫu thừa nếu lỡ copy từ template
+if [ ! -f "$SECRETS" ]; then
+  cat > "$SECRETS" <<SEC
+# Tài khoản TEST cho "$NAME". Tự điền giá trị, KHÔNG gõ mật khẩu vào chat, KHÔNG commit.
+# Agent đọc file này lúc chạy để điền đăng nhập/đăng ký; không in mật khẩu ra report/chat.
+# Chỉ dùng tài khoản test + dữ liệu giả. Apple/Google SSO và OTP/2FA agent không tự làm được.
+#
+# ĐĂNG NHẬP lại tài khoản đã có: điền EMAIL + PASSWORD cố định bên dưới.
+# ĐĂNG KÝ mới mỗi lần: để EMAIL trống — agent sinh move78test+<app><random>@gmail.com
+#   bằng gen-email.sh (dùng TEST_EMAIL_BASE ở \$WS/secrets.env), mật khẩu lấy PASSWORD
+#   bên dưới hoặc TEST_PASSWORD_DEFAULT ở \$WS/secrets.env.
+${PREFIX}_TEST_EMAIL=
+${PREFIX}_TEST_PASSWORD=
+${PREFIX}_TEST_OTP_NOTE=
+SEC
+  chmod 600 "$SECRETS"
+fi
+
 echo "APP_DIR=$WS/apps/$NAME"
 echo "APP_NAME=$APP_NAME"
 echo "BUNDLE_ID=$BUNDLE_ID"
 echo "DEVICE_TYPE=$DEVICE_TYPE"
 echo "DEVICE=$DEVICE"
+echo "SECRETS_FILE=$SECRETS"
+echo "SECRETS_PREFIX=$PREFIX"
 [ -n "$VERSION" ] && echo "VERSION=$VERSION"
 if [ "$DEVICE_TYPE" = real ]; then
   echo "LƯU Ý: app cài từ App Store thường là PRODUCTION. ENVIRONMENT đã đặt = production; agent sẽ hỏi xác nhận trước mỗi lần chạy."

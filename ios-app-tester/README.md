@@ -75,6 +75,7 @@ Các lần sau: chỉ cần gõ `/ios-app-tester <app>`.
 │   ├── _template/
 │   └── elfie/
 │       ├── app.conf        # BUNDLE_ID, DEVICE_TYPE (simulator|real), ENVIRONMENT, ...
+│       ├── secrets.env      # Tài khoản test (bạn tự điền). Ngoài git, chmod 600. KHÔNG commit.
 │       ├── notes.md        # Kiến thức về app: màn hình, popup, điều cấm làm
 │       └── test-cases/     # TC-001-....md, TC-002-....md
 ├── reports/elfie/2026-12-03_101552/   # report.md, bugs.md, ảnh chụp
@@ -96,10 +97,24 @@ Các lần sau: chỉ cần gõ `/ios-app-tester <app>`.
 | 2 | ... | ... |
 ```
 
+## Tài khoản test (đăng nhập / đăng ký)
+
+Mỗi app có file `apps/<app>/secrets.env` (tự tạo khi thêm app). Bạn tự điền:
+
+```
+ELFIE_TEST_EMAIL=move78test+elfie@gmail.com
+ELFIE_TEST_PASSWORD=...        # điền trong file, KHÔNG gõ vào chat
+```
+
+- File ngoài git (`~/ios-tests`), `chmod 600`, **không bao giờ bị commit**.
+- Khi test case cần đăng nhập, AI đọc file này để điền, **không in mật khẩu** ra report/chat.
+- **Đăng ký mới:** để `EMAIL` trống, AI tự sinh `move78test+<app><random>@gmail.com` (mẹo Gmail "+": một Gmail `move78test@gmail.com` dùng cho mọi app). Đổi email gốc bằng `TEST_EMAIL_BASE` trong `~/ios-tests/secrets.env`.
+- **Apple/Google SSO, OTP/2FA:** AI không tự làm được — bạn tự đăng nhập trên thiết bị, hoặc bước đó ghi BLOCKED.
+
 ## An toàn
 
 - **Production** (mặc định với app từ App Store): AI hỏi xác nhận trước mỗi lần chạy; **không tự nhập mật khẩu, OTP, không tạo tài khoản, không bấm nút ghi dữ liệu thật** nếu bạn chưa đồng ý cho bước đó.
-- **Không ghi mật khẩu** vào bất kỳ file nào trong workspace.
+- **Không ghi mật khẩu** vào report/chat. Mật khẩu chỉ nằm trong `secrets.env` do bạn điền.
 - **Ảnh chụp từ iPhone thật** có thể chứa dữ liệu cá nhân, không chia sẻ ra ngoài.
 - **AI có thể kết luận sai**: luôn xem screenshot trước khi báo bug.
 
